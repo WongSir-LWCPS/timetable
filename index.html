@@ -399,6 +399,7 @@ td.period-label{
   line-height:1.5;
 }
 td.period-label .time{display:block; font-size:11px; font-weight:500; color:var(--text-muted); font-family:var(--font-num);}
+td.period-label .time.half-time{color:#8a5216; font-weight:600;}
 
 tr.fixed-row td.cell{
   background:repeating-linear-gradient(135deg, #eef1f8, #eef1f8 6px, #e5e9f3 6px, #e5e9f3 12px);
@@ -681,21 +682,26 @@ const APPDATA = {"dayMap":{"2026-09-01":"S","2026-09-02":"S","2026-09-03":"S","2
   // dutySlot = a break/fixed slot that shows duty when assigned, else its generic label
   // merged   = single label spanning the week (uniform every school day, e.g. homeroom)
   // idx / weekdayBased = real lesson-period cell
+  // halfTime (where present) is the corresponding slot time under the
+  // half-day schedule (半天上課，每節30分鐘：07:55 早操 ... 12:25-12:30
+  // 班主任帶放學，沒有第8/9節、午膳、小息三) — shown as a second line under
+  // the normal full-day time in the period-label column, on every day,
+  // rather than switched on only for specific dates.
   const ROWS = [
     {key:'dutyA',         label:'課前值日',   time:'07:30-07:45', dutyRow:true, dutySlot:'morningA'},
     {key:'dutyB',         label:'課前值日',   time:'07:45-08:00', dutyRow:true, dutySlot:'morningB'},
     {key:'earlyExercise', label:'早操',     time:'07:55-08:00', fixed:true, merged:true},
     {key:'assembly',      label:'早會',     time:'08:00-08:10', fixed:true},
     {key:'homeroom',      label:'班主任課', time:'08:10-08:25', fixed:true, merged:true},
-    {key:'period0',       label:'第1節',    time:'08:25-09:00', idx:0},
-    {key:'period1',       label:'第2節',    time:'09:00-09:35', idx:1},
-    {key:'period2',       label:'第3節',    time:'09:35-10:10', idx:2},
-    {key:'break1',        label:'小息一',   time:'10:10-10:25', fixed:true, dutySlot:'recess1'},
-    {key:'period3',       label:'第4節',    time:'10:25-11:00', idx:3},
-    {key:'period4',       label:'第5節',    time:'11:00-11:35', idx:4},
-    {key:'break2',        label:'小息二',   time:'11:35-11:50', fixed:true, dutySlot:'recess2'},
-    {key:'period5',       label:'第6節',    time:'11:50-12:25', idx:5},
-    {key:'period6',       label:'第7節',    time:'12:25-13:00', idx:6},
+    {key:'period0',       label:'第1節',    time:'08:25-09:00', halfTime:'08:25-08:55', idx:0},
+    {key:'period1',       label:'第2節',    time:'09:00-09:35', halfTime:'08:55-09:25', idx:1},
+    {key:'period2',       label:'第3節',    time:'09:35-10:10', halfTime:'09:25-09:55', idx:2},
+    {key:'break1',        label:'小息一',   time:'10:10-10:25', halfTime:'09:55-10:10', fixed:true, dutySlot:'recess1'},
+    {key:'period3',       label:'第4節',    time:'10:25-11:00', halfTime:'10:10-10:40', idx:3},
+    {key:'period4',       label:'第5節',    time:'11:00-11:35', halfTime:'10:40-11:10', idx:4},
+    {key:'break2',        label:'小息二',   time:'11:35-11:50', halfTime:'11:10-11:25', fixed:true, dutySlot:'recess2'},
+    {key:'period5',       label:'第6節',    time:'11:50-12:25', halfTime:'11:25-11:55', idx:5},
+    {key:'period6',       label:'第7節',    time:'12:25-13:00', halfTime:'11:55-12:25', idx:6},
     {key:'lunch',         label:'午膳',     time:'13:00-13:30', fixed:true, dutySlot:'lunch'},
     {key:'break3',        label:'小息三',   time:'13:30-14:00', fixed:true, dutySlot:'recess3'},
     {key:'period7',       label:'第8節',    time:'14:00-14:35', idx:7},
@@ -1129,7 +1135,8 @@ const APPDATA = {"dayMap":{"2026-09-01":"S","2026-09-02":"S","2026-09-03":"S","2
       const rowClass = rowDef.fixed ? 'fixed-row' : '';
       const dutyRowClass = (rowDef.dutyRow || rowDef.dutySlot) ? ' duty-row' : '';
       tbody += '<tr class="' + rowClass + dutyRowClass + '">';
-      tbody += '<td class="period-label">' + rowDef.label + '<span class="time">' + rowDef.time + '</span></td>';
+      tbody += '<td class="period-label">' + rowDef.label + '<span class="time">' + rowDef.time + '</span>' +
+        (rowDef.halfTime ? '<span class="time half-time">' + rowDef.halfTime + '</span>' : '') + '</td>';
 
       if(rowDef.dutyRow){
         days.forEach(d => {
@@ -1211,7 +1218,8 @@ const APPDATA = {"dayMap":{"2026-09-01":"S","2026-09-02":"S","2026-09-03":"S","2
       const rowClass = rowDef.fixed ? 'fixed-row' : '';
       const dutyRowClass = (rowDef.dutyRow || rowDef.dutySlot) ? ' duty-row' : '';
       tbody += '<tr class="' + rowClass + dutyRowClass + '">';
-      tbody += '<td class="period-label">' + rowDef.label + '<span class="time">' + rowDef.time + '</span></td>';
+      tbody += '<td class="period-label">' + rowDef.label + '<span class="time">' + rowDef.time + '</span>' +
+        (rowDef.halfTime ? '<span class="time half-time">' + rowDef.halfTime + '</span>' : '') + '</td>';
 
       if(rowDef.dutyRow){
         tbody += dutyOnlyCellHtml(teacher, rowDef.dutySlot, d, freeTeacher, dTeacher);
