@@ -97,6 +97,23 @@ button{font-family:inherit; cursor:pointer;}
   font-weight:500;
   white-space:nowrap;
 }
+.halftime-toggle{
+  appearance:none;
+  border:1px solid #3a4b73;
+  background:transparent;
+  color:#b9c4de;
+  font-size:12.5px;
+  font-weight:600;
+  padding:6px 12px;
+  border-radius:20px;
+  cursor:pointer;
+  white-space:nowrap;
+}
+.halftime-toggle[aria-pressed="true"]{
+  background:var(--amber-100);
+  border-color:var(--amber-100);
+  color:#8a5216;
+}
 select#teacherSelect, select#freeCompareSelect, select#dualSelect{
   appearance:none;
   -webkit-appearance:none;
@@ -606,6 +623,9 @@ td.cell.no-data-msg::before{content:none;}
         <label for="dualSelect">同時顯示</label>
         <select id="dualSelect"></select>
       </div>
+      <div class="teacher-select-wrap">
+        <button type="button" id="halfTimeToggle" class="halftime-toggle" aria-pressed="false" title="開啟後，節數下方會加顯示半天上課（每節30分鐘）時的時間">半天時間</button>
+      </div>
     </div>
   </div>
 
@@ -854,9 +874,13 @@ const APPDATA = {"dayMap":{"2026-09-01":"S","2026-09-02":"S","2026-09-03":"S","2
     dualIdx: null,        // 同時顯示 (shows both teachers' actual content stacked)
     calOpen: false,
     calTab: 'date',
-    calMonthCursor: new Date()
+    calMonthCursor: new Date(),
+    showHalfTime: false  // 半天上課時間 — off by default, teacher switches it on when needed
   };
   state.date.setHours(0,0,0,0);
+  try{
+    state.showHalfTime = localStorage.getItem('showHalfTime') === '1';
+  }catch(e){}
 
   // ---------- lesson-period cell content ----------
   function getCellContent(teacher, rowDef, date){
@@ -1136,7 +1160,7 @@ const APPDATA = {"dayMap":{"2026-09-01":"S","2026-09-02":"S","2026-09-03":"S","2
       const dutyRowClass = (rowDef.dutyRow || rowDef.dutySlot) ? ' duty-row' : '';
       tbody += '<tr class="' + rowClass + dutyRowClass + '">';
       tbody += '<td class="period-label">' + rowDef.label + '<span class="time">' + rowDef.time + '</span>' +
-        (rowDef.halfTime ? '<span class="time half-time">' + rowDef.halfTime + '</span>' : '') + '</td>';
+        ((state.showHalfTime && rowDef.halfTime) ? '<span class="time half-time">' + rowDef.halfTime + '</span>' : '') + '</td>';
 
       if(rowDef.dutyRow){
         days.forEach(d => {
@@ -1219,7 +1243,7 @@ const APPDATA = {"dayMap":{"2026-09-01":"S","2026-09-02":"S","2026-09-03":"S","2
       const dutyRowClass = (rowDef.dutyRow || rowDef.dutySlot) ? ' duty-row' : '';
       tbody += '<tr class="' + rowClass + dutyRowClass + '">';
       tbody += '<td class="period-label">' + rowDef.label + '<span class="time">' + rowDef.time + '</span>' +
-        (rowDef.halfTime ? '<span class="time half-time">' + rowDef.halfTime + '</span>' : '') + '</td>';
+        ((state.showHalfTime && rowDef.halfTime) ? '<span class="time half-time">' + rowDef.halfTime + '</span>' : '') + '</td>';
 
       if(rowDef.dutyRow){
         tbody += dutyOnlyCellHtml(teacher, rowDef.dutySlot, d, freeTeacher, dTeacher);
@@ -1394,6 +1418,15 @@ const APPDATA = {"dayMap":{"2026-09-01":"S","2026-09-02":"S","2026-09-03":"S","2
     document.getElementById('todayBtn').addEventListener('click', goToday);
     document.getElementById('viewWeekBtn').addEventListener('click', () => setView('week'));
     document.getElementById('viewDayBtn').addEventListener('click', () => setView('day'));
+
+    const halfTimeBtn = document.getElementById('halfTimeToggle');
+    halfTimeBtn.setAttribute('aria-pressed', state.showHalfTime ? 'true' : 'false');
+    halfTimeBtn.addEventListener('click', () => {
+      state.showHalfTime = !state.showHalfTime;
+      halfTimeBtn.setAttribute('aria-pressed', state.showHalfTime ? 'true' : 'false');
+      try{ localStorage.setItem('showHalfTime', state.showHalfTime ? '1' : '0'); }catch(e){}
+      renderAll();
+    });
 
     // 共同空堂比較 and 同時顯示 are two independent features; picking one
     // clears the other so the grid only ever shows one comparison mode.
