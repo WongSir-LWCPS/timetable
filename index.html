@@ -97,15 +97,16 @@ button{font-family:inherit; cursor:pointer;}
   font-weight:500;
   white-space:nowrap;
 }
+.calheader-right{display:flex; align-items:center; gap:8px; flex:0 0 auto;}
 .halftime-toggle{
   appearance:none;
   border:1px solid #3a4b73;
   background:transparent;
   color:#b9c4de;
-  font-size:12.5px;
-  font-weight:600;
-  padding:6px 12px;
-  border-radius:20px;
+  font-size:13.5px;
+  font-weight:700;
+  padding:7px 14px;
+  border-radius:9px;
   cursor:pointer;
   white-space:nowrap;
 }
@@ -552,6 +553,8 @@ td.cell.no-data-msg::before{content:none;}
   .icon-btn{width:32px; height:32px;}
   .today-btn{padding:0 10px; font-size:12.5px; height:32px;}
   .view-toggle button{padding:6px 12px; font-size:12.5px;}
+  .calheader-right{gap:6px;}
+  .halftime-toggle{padding:6px 10px; font-size:12.5px;}
   .grid-wrap{padding-bottom:16px;}
 
   /* Shrink the period-label column and day columns so week view shows
@@ -592,6 +595,7 @@ td.cell.no-data-msg::before{content:none;}
   .today-btn{padding:0 8px; font-size:12px;}
   .icon-btn{width:28px; height:28px;}
   .view-toggle button{padding:6px 10px; font-size:12px;}
+  .halftime-toggle{padding:6px 8px; font-size:12px;}
   .calheader-controls{gap:4px;}
   .calheader-title{font-size:12.5px;}
 
@@ -622,9 +626,6 @@ td.cell.no-data-msg::before{content:none;}
       <div class="teacher-select-wrap">
         <label for="dualSelect">同時顯示</label>
         <select id="dualSelect"></select>
-      </div>
-      <div class="teacher-select-wrap">
-        <button type="button" id="halfTimeToggle" class="halftime-toggle" aria-pressed="false" title="開啟後，節數下方會加顯示半天上課（每節30分鐘）時的時間">半天時間</button>
       </div>
     </div>
   </div>
@@ -664,9 +665,12 @@ td.cell.no-data-msg::before{content:none;}
         </div>
       </div>
       <div class="calheader-title" id="calTitle"></div>
+      <div class="calheader-right">
+      <button type="button" id="halfTimeToggle" class="halftime-toggle" aria-pressed="false" title="開啟後，節數欄改為顯示半天上課（每節30分鐘）的時間">半天</button>
       <div class="view-toggle">
         <button id="viewWeekBtn" data-view="week">週</button>
         <button id="viewDayBtn" data-view="day">日</button>
+      </div>
       </div>
     </div>
   </div>
@@ -710,9 +714,9 @@ const APPDATA = {"dayMap":{"2026-09-01":"S","2026-09-02":"S","2026-09-03":"S","2
   const ROWS = [
     {key:'dutyA',         label:'課前值日',   time:'07:30-07:45', dutyRow:true, dutySlot:'morningA'},
     {key:'dutyB',         label:'課前值日',   time:'07:45-08:00', dutyRow:true, dutySlot:'morningB'},
-    {key:'earlyExercise', label:'早操',     time:'07:55-08:00', fixed:true, merged:true},
-    {key:'assembly',      label:'早會',     time:'08:00-08:10', fixed:true},
-    {key:'homeroom',      label:'班主任課', time:'08:10-08:25', fixed:true, merged:true},
+    {key:'earlyExercise', label:'早操',     time:'07:55-08:00', halfTime:'07:55-08:00', fixed:true, merged:true},
+    {key:'assembly',      label:'早會',     time:'08:00-08:10', halfTime:'08:00-08:10', fixed:true},
+    {key:'homeroom',      label:'班主任課', time:'08:10-08:25', halfTime:'08:10-08:25', fixed:true, merged:true},
     {key:'period0',       label:'第1節',    time:'08:25-09:00', halfTime:'08:25-08:55', idx:0},
     {key:'period1',       label:'第2節',    time:'09:00-09:35', halfTime:'08:55-09:25', idx:1},
     {key:'period2',       label:'第3節',    time:'09:35-10:10', halfTime:'09:25-09:55', idx:2},
@@ -1159,8 +1163,7 @@ const APPDATA = {"dayMap":{"2026-09-01":"S","2026-09-02":"S","2026-09-03":"S","2
       const rowClass = rowDef.fixed ? 'fixed-row' : '';
       const dutyRowClass = (rowDef.dutyRow || rowDef.dutySlot) ? ' duty-row' : '';
       tbody += '<tr class="' + rowClass + dutyRowClass + '">';
-      tbody += '<td class="period-label">' + rowDef.label + '<span class="time">' + rowDef.time + '</span>' +
-        ((state.showHalfTime && rowDef.halfTime) ? '<span class="time half-time">' + rowDef.halfTime + '</span>' : '') + '</td>';
+      tbody += '<td class="period-label">' + rowDef.label + (state.showHalfTime && rowDef.halfTime ? '<span class="time half-time">' + rowDef.halfTime + '</span>' : '<span class="time">' + rowDef.time + '</span>') + '</td>';
 
       if(rowDef.dutyRow){
         days.forEach(d => {
@@ -1242,8 +1245,7 @@ const APPDATA = {"dayMap":{"2026-09-01":"S","2026-09-02":"S","2026-09-03":"S","2
       const rowClass = rowDef.fixed ? 'fixed-row' : '';
       const dutyRowClass = (rowDef.dutyRow || rowDef.dutySlot) ? ' duty-row' : '';
       tbody += '<tr class="' + rowClass + dutyRowClass + '">';
-      tbody += '<td class="period-label">' + rowDef.label + '<span class="time">' + rowDef.time + '</span>' +
-        ((state.showHalfTime && rowDef.halfTime) ? '<span class="time half-time">' + rowDef.halfTime + '</span>' : '') + '</td>';
+      tbody += '<td class="period-label">' + rowDef.label + (state.showHalfTime && rowDef.halfTime ? '<span class="time half-time">' + rowDef.halfTime + '</span>' : '<span class="time">' + rowDef.time + '</span>') + '</td>';
 
       if(rowDef.dutyRow){
         tbody += dutyOnlyCellHtml(teacher, rowDef.dutySlot, d, freeTeacher, dTeacher);
